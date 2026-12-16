@@ -46,7 +46,6 @@ jobs:
 
       - name: Search public profile pages
         id: search
-        continue-on-error: true
         run: |
           mkdir -p output
           sherlock "${{ steps.validate.outputs.username }}" \
@@ -56,27 +55,28 @@ jobs:
             --no-color
 
       - name: Prepare readable results
-        if: always()
+        if: success()
         env:
           USERNAME: ${{ steps.validate.outputs.username }}
         run: |
           python - <<'PY'
           import csv, json, os
           from pathlib import Path
-          username = os.environ.get("USERNAME", "unknown")
+          username = os.environ["USERNAME"]
           files = list(Path("output").glob("*.csv"))
+          if not files:
+              raise SystemExit("Sherlock completed without producing a CSV report.")
           results = []
-          if files:
-              with files[0].open(encoding="utf-8-sig", newline="") as f:
-                  for row in csv.DictReader(f):
-                      status = (row.get("exists") or "").strip().lower()
-                      url = (row.get("url_user") or "").strip()
-                      if status in {"claimed", "query status.claimed"} and url.startswith("https://"):
-                          results.append({
-                              "site": (row.get("name") or "Unknown").strip(),
-                              "url": url,
-                              "status": "found"
-                          })
+          with files[0].open(encoding="utf-8-sig", newline="") as f:
+              for row in csv.DictReader(f):
+                  status = (row.get("exists") or "").strip().lower()
+                  url = (row.get("url_user") or "").strip()
+                  if status in {"claimed", "query status.claimed"} and url.startswith("https://"):
+                      results.append({
+                          "site": (row.get("name") or "Unknown").strip(),
+                          "url": url,
+                          "status": "found"
+                      })
           Path("output/results.json").write_text(
               json.dumps({
                   "username": username,
