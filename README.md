@@ -53,3 +53,15 @@ Set `API_BASE_URL` in `frontend/config.js` to the deployed API origin, for examp
 - WhatsMyName: reserved in the interface; adapter not yet implemented.
 
 Searches can take up to a few minutes and may be incomplete due to site rate limits, blocks, or network failures. Results are leads, not proof of identity. Respect site terms, upstream licenses, rate limits, and applicable law.
+
+
+## Run a search with GitHub Actions (no separate server)
+
+1. Open the repository's **Actions** tab.
+2. Select **NEXUS OSINT username search**.
+3. Press **Run workflow**, enter a public username, and confirm.
+4. Open the finished run and download the **nexus-osint-results** artifact. It contains `results.json` and Sherlock's CSV report.
+
+This is a manual, one-search-per-run workflow. GitHub Actions does not provide a permanent API for the mobile page, so the page cannot start a workflow and receive results automatically without an authenticated backend or a carefully configured GitHub App/token service. Never put a personal access token in frontend JavaScript or a public repository.
+
+The workflow validates the username, runs Sherlock with a time limit, and keeps the result artifact for 3 days. A match is only a lead, not proof of identity.
