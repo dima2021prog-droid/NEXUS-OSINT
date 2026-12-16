@@ -1,4 +1,5 @@
 name: Build NEXUS OSINT APK
+# SDK setup uses the runner-supported command-line tools path
 
 on:
   push:
