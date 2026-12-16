@@ -1,0 +1,99 @@
+name: NEXUS OSINT username search
+
+on:
+  workflow_dispatch:
+    inputs:
+      username:
+        description: "Public username to check"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: osint-search
+  cancel-in-progress: false
+
+jobs:
+  sherlock:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Validate username
+        id: validate
+        env:
+          USERNAME: ${{ inputs.username }}
+        run: |
+          python - <<'PY'
+          import os, re
+          username = os.environ["USERNAME"].strip().removeprefix("@")
+          if not re.fullmatch(r"[A-Za-z0-9._-]{1,64}", username):
+              raise SystemExit("Invalid username. Use 1-64 letters, digits, dots, underscores or hyphens.")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write(f"username={username}\n")
+          PY
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Sherlock
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install sherlock-project
+
+      - name: Search public profile pages
+        id: search
+        continue-on-error: true
+        run: |
+          mkdir -p output
+          sherlock "${{ steps.validate.outputs.username }}" \
+            --csv \
+            --folderoutput output \
+            --timeout 15 \
+            --no-color
+
+      - name: Prepare readable results
+        if: always()
+        env:
+          USERNAME: ${{ steps.validate.outputs.username }}
+        run: |
+          python - <<'PY'
+          import csv, json, os
+          from pathlib import Path
+          username = os.environ.get("USERNAME", "unknown")
+          files = list(Path("output").glob("*.csv"))
+          results = []
+          if files:
+              with files[0].open(encoding="utf-8-sig", newline="") as f:
+                  for row in csv.DictReader(f):
+                      status = (row.get("exists") or "").strip().lower()
+                      url = (row.get("url_user") or "").strip()
+                      if status in {"claimed", "query status.claimed"} and url.startswith("https://"):
+                          results.append({
+                              "site": (row.get("name") or "Unknown").strip(),
+                              "url": url,
+                              "status": "found"
+                          })
+          Path("output/results.json").write_text(
+              json.dumps({
+                  "username": username,
+                  "count": len(results),
+                  "results": results,
+                  "notice": "Matches are leads, not proof of account ownership or identity."
+              }, ensure_ascii=False, indent=2),
+              encoding="utf-8"
+          )
+          print(f"Confirmed public profile URLs: {len(results)}")
+          PY
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nexus-osint-results
+          path: output/
+          if-no-files-found: warn
+          retention-days: 3
