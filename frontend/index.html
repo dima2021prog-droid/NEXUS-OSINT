@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#080d18">
+  <meta name="description" content="NEXUS OSINT public username search workspace">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./styles.css">
+  <title>NEXUS OSINT</title>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="NEXUS OSINT home"><span class="brand-mark">N</span><span>NEXUS<span class="muted"> / INTEL</span></span></a>
+      <span class="status"><i></i> LOCAL WORKSPACE</span>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="eyebrow">PUBLIC-SOURCE INVESTIGATION WORKSPACE</div>
+        <h1>Search the <span>open web.</span></h1>
+        <p class="sub">Run username checks across configurable public-source engines. Review every match with its originating source.</p>
+      </section>
+
+      <section class="panel search-panel">
+        <label for="username">USERNAME</label>
+        <div class="search-row">
+          <span class="at">@</span>
+          <input id="username" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="enter_username" maxlength="64">
+          <button id="searchBtn" class="primary">Search <span>↗</span></button>
+        </div>
+        <div class="engines-head"><span>SEARCH ENGINES</span><span class="hint">Choose one or more</span></div>
+        <div class="engine-grid">
+          <label class="engine"><input type="checkbox" value="sherlock" checked><span class="check"></span><span><b>Sherlock</b><small>Public profile rules</small></span></label>
+          <label class="engine"><input type="checkbox" value="maigret" checked><span class="check"></span><span><b>Maigret</b><small>Public profile rules</small></span></label>
+          <label class="engine"><input type="checkbox" value="whatsmyname"><span class="check"></span><span><b>WhatsMyName</b><small>Community rule set</small></span></label>
+          <label class="engine"><input type="checkbox" value="custom"><span class="check"></span><span><b>Custom sources</b><small>Your reviewed sources</small></span></label>
+        </div>
+        <p class="notice">Use only for lawful research on public information. A username match does not establish identity.</p>
+      </section>
+
+      <section class="results-section">
+        <div class="section-head"><div><div class="eyebrow">INVESTIGATION OUTPUT</div><h2>Results <span id="resultCount" class="count">0</span></h2></div><button id="exportBtn" class="ghost" disabled>Export JSON ↓</button></div>
+        <div id="state" class="empty panel">
+          <div class="empty-icon">⌕</div>
+          <b>Ready when you are</b>
+          <p>Enter a username to start a public-source search. Connect a backend to run the selected engines.</p>
+        </div>
+        <div id="results" class="results"></div>
+      </section>
+    </main>
+    <footer><span>NEXUS OSINT <span class="muted">MVP</span></span><span>PUBLIC SOURCES · SOURCE-ATTRIBUTED</span></footer>
+  </div>
+  <script src="./config.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
