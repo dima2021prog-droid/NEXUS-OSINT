@@ -14,10 +14,11 @@ from pydantic import BaseModel, Field
 
 app = FastAPI(title="NEXUS OSINT API", version="0.2.0")
 
-origins = [item.strip() for item in os.getenv("CORS_ORIGINS", "").split(",") if item.strip()]
+default_origins = ["https://dima2021prog-droid.github.io"]
+origins = [item.strip() for item in os.getenv("CORS_ORIGINS", ",".join(default_origins)).split(",") if item.strip()]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=origins or ["http://localhost:8080", "http://127.0.0.1:8080"],
+    allow_origins=origins,
     allow_credentials=False,
     allow_methods=["GET", "POST"],
     allow_headers=["Content-Type"],
@@ -67,7 +68,6 @@ def run_sherlock(username: str) -> list[dict]:
             for row in csv.DictReader(handle):
                 status = (row.get("exists") or "").strip().lower()
                 profile_url = (row.get("url_user") or "").strip()
-                # Only emit confirmed public profile URLs; never return raw response bodies.
                 if status in {"claimed", "query status.claimed"} and profile_url.startswith("https://"):
                     results.append({
                         "engine": "sherlock",
